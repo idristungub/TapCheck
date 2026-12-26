@@ -1,0 +1,21 @@
+<% content_for :title, "Buildings" %>
+<%= turbo_stream_from :sites %>
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Buildings</h1>
+  <%= link_to "Add building", new_site_path, class: "button" %>
+</div>
+<ul class="grid gap-3 sm:grid-cols-2">
+  <% @sites.each do |site| %>
+    <li id="<%= dom_id(site) %>" class="card">
+      <h2 class="text-lg font-medium"><%= link_to site.name, site, class: "link" %></h2>
+      <p class="mb-3 text-slate-600"><%= [ site.area, site.postcode ].compact_blank.join(", ") %></p>
+      <% problems, due = @problems.fetch(site.id, 0), @due.fetch(site.id, 0) %>
+      <div class="flex flex-wrap gap-2">
+        <%= badge(pluralize(problems, "problem"), :red) if problems.positive? %>
+        <%= badge("#{pluralize(due, "check")} due", :amber) if due.positive? %>
+        <%= badge("Up to date", :green) if problems.zero? && due.zero? %>
+      </div>
+    </li>
+  <% end %>
+</ul>
+<% if @sites.empty? %><p>No buildings yet.</p><% end %>

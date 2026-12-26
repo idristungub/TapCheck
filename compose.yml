@@ -1,0 +1,32 @@
+# Runs both programs on one server. Put the settings in a file called .env (see docs/deployment.md).
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["app-data:/rails/storage"]
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set this in .env}
+      API_TOKEN: ${API_TOKEN:?Set this in .env}
+      USER_NAME: ${USER_NAME:-}
+      USER_PASSWORD: ${USER_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/up"]
+      interval: 5s
+      retries: 20
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports: ["127.0.0.1:4000:4000"]
+    volumes: ["gateway-data:/data"]
+    environment:
+      APP_URL: http://app:3000
+      API_TOKEN: ${API_TOKEN:?Set this in .env}
+      SENSOR_SECRET: ${SENSOR_SECRET:?Set this in .env}
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  app-data:
+  gateway-data:

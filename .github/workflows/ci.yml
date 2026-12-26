@@ -1,0 +1,53 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Look for known security problems
+        run: bin/brakeman --no-pager && bin/bundler-audit && bin/importmap audit
+      - run: bin/rubocop
+      - run: bin/rails db:test:prepare test
+      - name: Test in a real browser
+        run: bin/rails test:system
+
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+        working-directory: gateway
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY_BASE: only-used-by-this-temporary-test-0123456789
+      API_TOKEN: test-token
+      SENSOR_SECRET: test-secret
+      USER_NAME: test
+      USER_PASSWORD: test-password
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up --build --wait
+      - name: Send a sensor reading through both programs
+        run: |
+          docker compose exec -T app bin/rails runner 'Site.create!(name: "Test", postcode: "B1 1BB").outlets.create!(name: "Tap", water: "hot", sensor_code: "S-1")'
+          docker compose exec -T gateway node simulate.js S-1 43.5
+          sleep 5
+          docker compose exec -T app bin/rails runner 'exit Problem.unresolved.sole.reading.celsius == 43.5'
+      - if: failure()
+        run: docker compose logs

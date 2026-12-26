@@ -1,0 +1,13 @@
+<% content_for :title, "Add tap or shower" %>
+<h1 class="mb-1 text-2xl font-semibold">Add tap or shower</h1>
+<p class="mb-4 text-slate-600"><%= @outlet.site.name %></p>
+<%= form_with model: [ @outlet.site, @outlet ], class: "card grid max-w-md gap-3" do |form| %>
+  <%= render "layouts/errors", record: @outlet %>
+  <%= form.label :name, "Name, such as Kitchen sink" %>
+  <%= form.text_field :name, class: "field", required: true, maxlength: 100 %>
+  <%= form.label :water %>
+  <%= form.select :water, [ [ "Hot", "hot" ], [ "Cold", "cold" ] ], {}, class: "field" %>
+  <%= form.label :sensor_code, "Sensor code, if it has one" %>
+  <%= form.text_field :sensor_code, class: "field", maxlength: 50 %>
+  <div class="mt-2"><%= form.button "Add", class: "button" %></div>
+<% end %>

@@ -1,0 +1,31 @@
+<% content_for :title, "Problems" %>
+<%= turbo_stream_from :sites %>
+<h1 class="mb-4 text-2xl font-semibold">Problems</h1>
+
+<h2 class="mb-2 text-lg font-medium">Needs repair (<%= @broken.size %>)</h2>
+<div class="mb-6 grid gap-3">
+  <% @broken.each do |problem| %>
+    <section id="<%= dom_id(problem) %>" class="card" aria-label="<%= problem.outlet.name %>">
+      <%= render "summary", problem: problem %>
+      <% if problem.repair_note %><p class="mt-1 text-red-800">Last repair didn't work: <%= problem.repair_note %></p><% end %>
+      <%= form_with url: problem_path(problem), method: :patch, class: "mt-3 flex flex-wrap items-end gap-2",
+            data: { controller: "draft", action: "turbo:before-morph-element->draft#keep turbo:submit-end->draft#clear" } do |form| %>
+        <div class="grow">
+          <%= form.label :repair_note, "What did you do?", for: dom_id(problem, :note), class: "block" %>
+          <%= form.text_field :repair_note, id: dom_id(problem, :note), value: "", class: "field w-full", required: true, maxlength: 500, autocomplete: "off", data: { draft_target: "field" } %>
+        </div>
+        <%= form.button "Repaired", class: "button" %>
+      <% end %>
+    </section>
+  <% end %>
+</div>
+
+<h2 class="mb-2 text-lg font-medium">Repaired, needs a new check (<%= @repaired.size %>)</h2>
+<div class="grid gap-3">
+  <% @repaired.each do |problem| %>
+    <section id="<%= dom_id(problem) %>" class="card" aria-label="<%= problem.outlet.name %>">
+      <%= render "summary", problem: problem %>
+      <p class="mt-1"><%= problem.repair_note %> <span class="text-slate-600">(<%= problem.repaired_by.name %>, <%= problem.repaired_at.to_fs(:short) %>)</span></p>
+    </section>
+  <% end %>
+</div>

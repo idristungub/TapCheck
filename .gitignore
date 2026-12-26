@@ -1,0 +1,14 @@
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+/storage/*
+!/storage/.keep
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/public/assets
+/coverage
+.env*
+/config/*.key
+/gateway/data
+node_modules

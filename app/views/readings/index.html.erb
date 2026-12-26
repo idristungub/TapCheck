@@ -1,0 +1,19 @@
+<%= turbo_frame_tag dom_id(@outlet, :history) do %>
+  <% if @readings.empty? %>
+    <p class="mt-2 text-sm">No checks yet.</p>
+  <% else %>
+    <table class="mt-2 w-full text-left text-sm">
+      <thead><tr><th class="py-1">When</th><th>Temperature</th><th>Result</th><th>By</th></tr></thead>
+      <tbody>
+        <% @readings.each do |reading| %>
+          <tr class="border-t border-slate-200">
+            <td class="py-1"><%= reading.taken_at.to_fs(:short) %></td>
+            <td><%= degrees(reading.celsius) %></td>
+            <td class="<%= "font-medium text-red-800" unless @outlet.safe?(reading.celsius) %>"><%= @outlet.safe?(reading.celsius) ? "Safe" : "Unsafe" %></td>
+            <td><%= reading.user&.name || "Sensor" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>

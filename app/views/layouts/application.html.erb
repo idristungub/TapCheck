@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <title><%= [ content_for(:title), "TapCheck" ].compact.join(" - ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%# When the server says "refresh", change only what is different and stay at the same place on the page. %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <header class="bg-sky-950 text-white">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <%= link_to "TapCheck", root_path, class: "text-lg font-semibold" %>
+        <% if current_user %>
+          <nav class="flex gap-4" aria-label="Main">
+            <%= link_to "Buildings", root_path, class: "hover:underline" %>
+            <%= link_to "Problems", problems_path, class: "hover:underline" %>
+          </nav>
+          <div class="ml-auto flex items-center gap-3">
+            <span><%= current_user.name %></span>
+            <%= button_to "Log out", logout_path, method: :delete, class: "cursor-pointer underline" %>
+          </div>
+        <% end %>
+      </div>
+    </header>
+    <main class="mx-auto max-w-4xl px-4 py-6">
+      <% if notice %><p role="status" class="mb-4 rounded-md bg-emerald-100 px-4 py-2 text-emerald-900"><%= notice %></p><% end %>
+      <% if alert %><p role="alert" class="mb-4 rounded-md bg-red-100 px-4 py-2 text-red-900"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

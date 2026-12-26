@@ -1,0 +1,14 @@
+<% content_for :title, @site.name %>
+<%= turbo_stream_from @site %>
+<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold"><%= @site.name %></h1>
+    <p class="text-slate-600"><%= [ @site.area, @site.postcode ].compact_blank.join(", ") %></p>
+    <%= render "sites/totals", outlets: @outlets %>
+  </div>
+  <%= link_to "Add tap or shower", new_site_outlet_path(@site), class: "button-light" %>
+</div>
+<div class="grid gap-3">
+  <%= render partial: "outlets/outlet", collection: @outlets, locals: { error: nil } %>
+</div>
+<% if @outlets.empty? %><p>No taps or showers yet.</p><% end %>

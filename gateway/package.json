@@ -1,0 +1,12 @@
+{
+  "name": "tapcheck-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "simulate": "node simulate.js",
+    "test": "node --test"
+  }
+}

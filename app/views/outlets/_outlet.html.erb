@@ -1,0 +1,28 @@
+<section id="<%= dom_id(outlet) %>" class="card" aria-label="<%= outlet.name %>">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <h2 class="text-lg font-medium"><%= outlet.name %></h2>
+    <%= outlet_badge(outlet) %>
+    <p class="w-full text-slate-600 sm:ml-auto sm:w-auto">
+      <% if outlet.last_checked_at %>
+        <%= degrees(outlet.last_celsius) %> on <%= outlet.last_checked_at.to_fs(:short) %>
+      <% else %>
+        Never checked
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_with url: outlet_readings_path(outlet), class: "mt-3 flex flex-wrap items-center gap-2",
+        data: { controller: "draft check", action: "turbo:before-morph-element->draft#keep",
+                check_hot_value: outlet.hot?, check_limit_value: outlet.hot? ? Outlet::HOT_MINIMUM : Outlet::COLD_MAXIMUM,
+                check_seconds_value: outlet.seconds_to_run } do |form| %>
+    <button type="button" class="button-light w-full tabular-nums sm:w-auto" data-check-target="timer" data-action="check#start">Run tap <%= outlet.hot? ? "1 min" : "2 min" %></button>
+    <%= form.label :celsius, "#{outlet.water.capitalize} water, °C", for: dom_id(outlet, :celsius) %>
+    <%= form.number_field :celsius, id: dom_id(outlet, :celsius), class: "field w-24", min: 0, max: 100, step: 0.1, required: true,
+          inputmode: "decimal", autocomplete: "off", data: { draft_target: "field", check_target: "input", action: "check#judge" } %>
+    <%= form.button "Save", class: "button" %>
+    <p class="w-full text-sm" aria-live="polite" data-check-target="message"><% if error %><span class="text-red-800"><%= error %></span><% end %></p>
+  <% end %>
+
+  <%= link_to "Past checks", outlet_readings_path(outlet), class: "link text-sm", data: { turbo_frame: dom_id(outlet, :history) } %>
+  <%= turbo_frame_tag dom_id(outlet, :history), refresh: "morph" %>
+</section>

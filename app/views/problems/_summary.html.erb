@@ -1,0 +1,2 @@
+<h3 class="font-medium"><%= problem.outlet.name %>, <%= link_to problem.outlet.site.name, problem.outlet.site, class: "link" %></h3>
+<p class="text-slate-600"><%= problem.outlet.water.capitalize %> water was <%= degrees(problem.reading.celsius) %> on <%= problem.reading.taken_at.to_fs(:short) %></p>

@@ -1,0 +1,1 @@
+<p id="totals" class="mt-1 font-medium"><%= outlets.count { |outlet| !outlet.due? } %> of <%= outlets.size %> checked this month, <%= pluralize(outlets.count(&:open_problem), "problem") %></p>

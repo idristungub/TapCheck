@@ -1,0 +1,10 @@
+<% content_for :title, "Add building" %>
+<h1 class="mb-4 text-2xl font-semibold">Add building</h1>
+<%= form_with model: @site, class: "card grid max-w-md gap-3" do |form| %>
+  <%= render "layouts/errors", record: @site %>
+  <%= form.label :name %>
+  <%= form.text_field :name, class: "field", required: true, maxlength: 100 %>
+  <%= form.label :postcode %>
+  <%= form.text_field :postcode, class: "field", required: true, maxlength: 8 %>
+  <div class="mt-2"><%= form.button "Add building", class: "button", data: { turbo_submits_with: "Checking postcode..." } %></div>
+<% end %>
